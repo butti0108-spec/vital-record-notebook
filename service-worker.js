@@ -1,4 +1,4 @@
-var CACHE_NAME = "vital-record-notebook-v23";
+var CACHE_NAME = "vital-record-notebook-v24";
 var APP_FILES = [
   "./",
   "./index.html",

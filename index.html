@@ -560,17 +560,34 @@
 
   <script>
     // 他のページから来た人向けの「戻る」リンク。
-    // URLの ?from= の印がある時だけ、印に対応するページへの戻り先を表示します。
+    // URLの ?from= の印がある時だけ表示します。
+    // portfolio の時は、このアプリが新しいタブで開かれているので、
+    // タブを閉じて後ろに残っている元のページへ戻ります。
+    // タブが閉じられなかった場合の保険として、本番ポートフォリオへ遷移します。
+    // appkobo の時はアプリ工房のページへ遷移します。
     // 印が無い・想定外の時は、間違った戻りをさせないため表示しません。
     (function () {
+      var PORTFOLIO_FALLBACK = "https://ai-shin-ka.com/";
       var DESTINATIONS = {
-        portfolio: "https://muse.ai/artifacts/potohuorio-kunan-nei-huro-bao-cun-dekiruban",
         appkobo: "https://appkobo.ai-shin-ka.com/"
       };
       try {
         var from = new URLSearchParams(window.location.search).get("from");
         var link = document.getElementById("fromBackLink");
-        if (link && from && Object.prototype.hasOwnProperty.call(DESTINATIONS, from)) {
+        if (!link || !from) {
+          return;
+        }
+        if (from === "portfolio") {
+          link.href = PORTFOLIO_FALLBACK;
+          link.addEventListener("click", function (event) {
+            event.preventDefault();
+            window.close();
+            setTimeout(function () {
+              window.location.href = PORTFOLIO_FALLBACK;
+            }, 500);
+          });
+          link.style.display = "";
+        } else if (Object.prototype.hasOwnProperty.call(DESTINATIONS, from)) {
           link.href = DESTINATIONS[from];
           link.style.display = "";
         }
