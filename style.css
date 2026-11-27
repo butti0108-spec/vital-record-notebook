@@ -2087,22 +2087,6 @@ canvas {
 }
 
 @media print {
-  html[data-theme] {
-    --blue: #1759a7;
-    --blue-dark: #0d417f;
-    --blue-light: #e9f2ff;
-    --text: #172033;
-    --muted: #526174;
-    --line: #cbd5e1;
-    --surface: #ffffff;
-    --background: #eef3f8;
-    --red: #c62828;
-    --red-light: #ffebee;
-    --green: #18764b;
-    --green-light: #e7f6ed;
-    --orange-light: #fff8df;
-  }
-
   html,
   body {
     width: auto;
@@ -2430,20 +2414,25 @@ canvas {
   }
 }
 
-/* 画面の色（テーマ） */
-html[data-theme="black"] {
-  --blue: #5b8fd6;
-  --blue-dark: #8fb4e8;
-  --blue-light: #1d2735;
-  --text: #e8ecf2;
-  --muted: #9aa7ba;
-  --line: #3a4356;
-  --surface: #1b1f27;
-  --background: #101216;
-  --red: #ff8a80;
-  --red-light: #3a2326;
-  --green: #7bd8a8;
-  --green-light: #1e3329;
-  --orange-light: #38301c;
-  --shadow: 0 5px 18px rgba(0, 0, 0, 0.4);
+/* 他のページから来た人向けの「戻る」リンク（?from= の印がある時だけ表示） */
+.from-back-row {
+  width: calc(100% - 28px);
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.from-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--blue-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow);
 }

@@ -1,9 +1,9 @@
-var CACHE_NAME = "vital-record-notebook-v24";
+var CACHE_NAME = "vital-record-notebook-v23";
 var APP_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=23",
-  "./app.js?v=24",
+  "./style.css?v=22",
+  "./app.js?v=22",
   "./manifest.webmanifest",
   "./app-icon.svg"
 ];
