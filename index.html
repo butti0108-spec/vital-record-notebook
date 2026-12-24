@@ -8,6 +8,10 @@
   <title>バイタル記録ノート</title>
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="style.css?v=22">
   <script src="app.js?v=22" defer></script>
   <script>
@@ -50,6 +54,25 @@
       記録を見る
     </button>
   </nav>
+
+  <div id="installEntry" style="margin:0;padding:8px 12px;background:#eef4fb;text-align:center" hidden>
+    <button type="button" class="primary-button" id="installButton">ホーム画面に追加する（インストール）</button>
+    <div id="installGuide" style="margin:10px auto 2px;max-width:34em;text-align:left;font-size:0.9rem;line-height:1.6" hidden>
+      <p style="margin:0 0 6px">ホーム画面に追加すると、次からアプリのようにすぐ開けます。</p>
+      <p style="margin:0 0 2px"><strong>iPhone・iPad（Safari）の場合</strong></p>
+      <ol style="margin:0 0 8px;padding-left:1.4em">
+        <li>画面の下（iPadは上）にある「共有」ボタン（四角に上向き矢印のマーク）を押します。</li>
+        <li>出てきた一覧から「ホーム画面に追加」を押します。</li>
+        <li>右上の「追加」を押すと、ホーム画面にアイコンが出ます。</li>
+      </ol>
+      <p style="margin:0 0 2px"><strong>Android（Chrome）の場合</strong></p>
+      <ol style="margin:0;padding-left:1.4em">
+        <li>右上のメニュー（縦に点が3つのマーク）を押します。</li>
+        <li>「アプリをインストール」または「ホーム画面に追加」を押します。</li>
+        <li>確認の画面で「インストール」を押すと、ホーム画面にアイコンが出ます。</li>
+      </ol>
+    </div>
+  </div>
 
   <p id="testModeEntry" style="margin:0;padding:8px 12px;background:#eef4fb;text-align:center;font-size:0.85rem"><a href="./?test=1">お試し用の画面を開く</a>（見本データで試せます。自分の記録とは別に保存されます）</p>
 
@@ -594,6 +617,75 @@
       } catch (error) {
         // 戻り先が確認できない場合は、リンクを表示しません。
       }
+    })();
+  </script>
+  <script>
+    // ホーム画面への追加（インストール）の案内です。
+    // AndroidのChromeでは、ブラウザのインストール画面をボタンから直接出せます。
+    // iPhoneなどインストール画面を出せない環境では、ボタンを押すと手順を表示します。
+    // すでにホーム画面から開いている（追加済みの）場合は、何も表示しません。
+    (function () {
+      var entry = document.getElementById("installEntry");
+      var button = document.getElementById("installButton");
+      var guide = document.getElementById("installGuide");
+      if (!entry || !button || !guide) {
+        return;
+      }
+
+      function isStandalone() {
+        try {
+          if (window.matchMedia("(display-mode: standalone)").matches) {
+            return true;
+          }
+        } catch (error) {
+          // 表示モードを確認できない環境では、追加済みではないものとして扱います。
+        }
+        return window.navigator.standalone === true;
+      }
+      if (isStandalone()) {
+        return;
+      }
+
+      var deferredPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
+        entry.hidden = false;
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        entry.hidden = true;
+        guide.hidden = true;
+      });
+
+      // iPhone・iPadのSafariでは beforeinstallprompt が来ないため、
+      // 最初からボタンを表示し、押されたら手順の案内を出します。
+      var userAgent = window.navigator.userAgent || "";
+      var isIos = /iphone|ipad|ipod/i.test(userAgent) ||
+        (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+      if (isIos) {
+        entry.hidden = false;
+      }
+
+      button.addEventListener("click", function () {
+        if (deferredPrompt) {
+          var promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          promptEvent.prompt();
+          if (promptEvent.userChoice) {
+            promptEvent.userChoice.then(function (choice) {
+              if (choice && choice.outcome === "accepted") {
+                entry.hidden = true;
+                guide.hidden = true;
+              }
+            });
+          }
+        } else {
+          guide.hidden = !guide.hidden;
+        }
+      });
     })();
   </script>
 </body>
