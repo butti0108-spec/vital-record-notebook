@@ -339,7 +339,7 @@
       return;
     }
 
-    var mockRecords = createMockRecords(scenario);
+    var mockRecords = createMockRecords();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(mockRecords));
     localStorage.setItem(PROFILE_KEY, JSON.stringify({
       birthDate: "1950-08-01",
@@ -350,35 +350,33 @@
     loadProfile();
     loadRecords(function () {
       switchView("chart");
-      var scenarioName =
-        scenario === "normal" ? "普通の数値の見本" :
-        scenario === "caution" ? "注意が必要な数値の見本" :
-        "すぐに確認が必要な数値の見本";
-      showToast(scenarioName + "を表示しています。", "success", 4200);
+      showToast("見本データを表示しています。", "success", 4200);
     });
   }
 
-  function createMockRecords(scenario) {
+  function createMockRecords() {
+    // 見本データは1種類だけに絞っています。
+    // 普段は注意の範囲（高め）の値が続き、最新の夜の記録だけ、すぐに確認が必要な値になる構成で、
+    // 「注意」と「すぐ確認」の両方の表示例を、1つの見本で見られるようにしています。
     var mockRecords = [];
-    var days = scenario === "normal" ? 35 : 14;
+    var days = 14;
     var today = new Date();
 
     for (var day = 0; day < days; day += 1) {
       var recordDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - day);
       var dateText = toLocalDateString(recordDate);
-      var isCaution = scenario === "caution" || scenario === "danger";
-      var morningSys = isCaution ? 140 + (day % 5) : 117 + (day % 6);
-      var morningDia = isCaution ? 86 + (day % 4) : 70 + (day % 5);
-      var nightSys = isCaution ? 137 + (day % 5) : 115 + (day % 6);
-      var nightDia = isCaution ? 84 + (day % 4) : 69 + (day % 5);
+      var morningSys = 140 + (day % 5);
+      var morningDia = 86 + (day % 4);
+      var nightSys = 137 + (day % 5);
+      var nightDia = 84 + (day % 4);
 
-      if (scenario === "danger" && day === 0) {
+      if (day === 0) {
         nightSys = 185;
         nightDia = 121;
       }
 
       mockRecords.push(createMockRecord(
-        scenario + "-morning-" + day,
+        "sample-morning-" + day,
         dateText,
         "08:00",
         "朝",
@@ -389,13 +387,13 @@
         36.3 + (day % 3) * 0.1
       ));
       mockRecords.push(createMockRecord(
-        scenario + "-night-" + day,
+        "sample-night-" + day,
         dateText,
         "20:00",
         "夜",
         nightSys,
         nightDia,
-        scenario === "danger" && day === 0 ? 145 : 68 + (day % 8),
+        day === 0 ? 145 : 68 + (day % 8),
         null,
         null
       ));
@@ -1847,11 +1845,11 @@
     var trends = [];
 
     if (sysChange >= 5 || diaChange >= 5) {
-      trends.push("血圧は期間の前半より後半が高めです。");
+      trends.push("期間全体の傾向では、血圧は前半より後半が高めです。");
     } else if (sysChange <= -5 || diaChange <= -5) {
-      trends.push("血圧は期間の前半より後半が低めです。");
+      trends.push("期間全体の傾向では、血圧は前半より後半が低めです。");
     } else {
-      trends.push("血圧に大きな上昇・低下は見られません。");
+      trends.push("期間全体の傾向では、血圧に大きな上昇・低下は見られません。");
     }
 
     if (pulseChange >= 8) {
@@ -1896,7 +1894,7 @@
     var avgDia = averageValue(filteredRecords, "dia");
     if (countUniqueRecordDates(filteredRecords) >= 5 && (avgSys >= 135 || avgDia >= 85)) {
       if (severity !== "danger") severity = "caution";
-      appendHealthMessage("5日以上記録した家庭血圧の平均が135/85mmHg以上です。記録を医療機関に見せて相談してください。");
+      appendHealthMessage("期間の平均での確認です。5日以上記録した家庭血圧の平均が135/85mmHg以上です。記録を医療機関に見せて相談してください。");
     }
     if (!urgentBp && (Number(latest.sys) <= 80 || Number(latest.dia) <= 50)) {
       if (severity !== "danger") severity = "caution";
